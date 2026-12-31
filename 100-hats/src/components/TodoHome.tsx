@@ -51,8 +51,8 @@ export function TodoHome({
           : "Build a filter";
 
   return (
-    <section className="grid gap-4 lg:grid-cols-[240px_1fr]">
-      <aside className="rounded-3xl border border-line bg-card p-4">
+    <section className="grid min-w-0 gap-4 lg:grid-cols-[240px_1fr]">
+      <aside className="hidden rounded-3xl border border-line bg-card p-4 lg:block">
         <h2 className="text-lg font-semibold">To-do</h2>
         <p className="mt-1 text-sm text-muted">Inbox first. Projects below. Filters you build.</p>
         <nav aria-label="To-do lists" className="mt-4 flex flex-col gap-1">
@@ -98,7 +98,47 @@ export function TodoHome({
         </nav>
       </aside>
 
-      <div className="rounded-3xl border border-line bg-card p-5">
+      <div className="min-w-0 max-w-full rounded-3xl border border-line bg-card p-5">
+        <div className="mb-3 flex max-w-full gap-2 overflow-x-auto pb-1 lg:hidden" role="group" aria-label="To-do lists">
+          <button
+            type="button"
+            aria-pressed={pane.kind === "inbox"}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm ${pane.kind === "inbox" ? "bg-ink text-white" : "border border-line"}`}
+            onClick={() => setPane({ kind: "inbox" })}
+          >
+            Inbox
+          </button>
+          {projects.map((project) => (
+            <button
+              key={project.id}
+              type="button"
+              aria-pressed={pane.kind === "project" && pane.id === project.id}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm ${pane.kind === "project" && pane.id === project.id ? "bg-ink text-white" : "border border-line"}`}
+              onClick={() => setPane({ kind: "project", id: project.id })}
+            >
+              {project.title}
+            </button>
+          ))}
+          {state.filters.map((filter) => (
+            <button
+              key={filter.id}
+              type="button"
+              aria-pressed={pane.kind === "filter" && pane.id === filter.id}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm ${pane.kind === "filter" && pane.id === filter.id ? "bg-ink text-white" : "border border-line"}`}
+              onClick={() => setPane({ kind: "filter", id: filter.id })}
+            >
+              {filter.name}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-pressed={pane.kind === "builder"}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm ${pane.kind === "builder" ? "bg-ink text-white" : "border border-line"}`}
+            onClick={() => setPane({ kind: "builder" })}
+          >
+            Build a filter
+          </button>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">{heading}</h2>
           <button
@@ -115,9 +155,10 @@ export function TodoHome({
           <ul className="mt-4 flex flex-col gap-2">
             {items.length === 0 ? <li className="text-muted">Nothing in this list for the current view.</li> : null}
             {items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line px-3 py-3">
+              <li key={item.id} className="flex items-start gap-3 rounded-2xl border border-line px-3 py-3">
                 <input
                   type="checkbox"
+                  className="mt-1"
                   checked={item.done}
                   aria-label={`Mark ${item.title} done`}
                   onChange={() =>
@@ -129,18 +170,20 @@ export function TodoHome({
                     }))
                   }
                 />
-                <button type="button" className="text-left font-semibold" onClick={() => onOpen(item.id)}>
-                  {item.title}
-                </button>
-                <span className="text-sm text-muted">
-                  {item.hatIds.length === 0
-                    ? "No hat"
-                    : item.hatIds
-                        .map((id) => state.hats.find((hat) => hat.id === id)?.name)
-                        .filter(Boolean)
-                        .join(", ")}
-                </span>
-                {blockedBy(state, item).length > 0 ? <span className="text-sm text-accent">Waiting</span> : null}
+                <div className="min-w-0 flex-1">
+                  <button type="button" className="text-left font-semibold" onClick={() => onOpen(item.id)}>
+                    {item.title}
+                  </button>
+                  <p className="text-sm text-muted">
+                    {item.hatIds.length === 0
+                      ? "No hat"
+                      : item.hatIds
+                          .map((id) => state.hats.find((hat) => hat.id === id)?.name)
+                          .filter(Boolean)
+                          .join(", ")}
+                    {blockedBy(state, item).length > 0 ? " · Waiting" : ""}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
@@ -323,10 +366,41 @@ function StuckMode({
               or let it pick for you. This is the same short practice window Take 15 Min uses for learning.
             </p>
           </div>
-          <button type="button" onClick={onClose}>
+          <button type="button" className="rounded-full border border-line px-3 py-1" onClick={onClose}>
             Close
           </button>
         </div>
+
+        {landed && !picked ? (
+          <p className="mt-4 rounded-2xl bg-paper p-4" aria-live="polite">
+            The wheel stopped near <strong>{landed.title}</strong>. Choose any microburst below, including that one.
+          </p>
+        ) : null}
+
+        {picked ? (
+          <div className="mt-4 rounded-2xl bg-paper p-4" aria-live="polite">
+            <p className="font-semibold">Chosen microburst</p>
+            <p className="mt-1">{picked.title}</p>
+            <p className="text-sm text-muted">{picked.minutes} minutes or less. Do this one piece, then stop.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="rounded-full bg-accent px-4 py-2 font-semibold text-white"
+                onClick={() => setSeconds(picked.minutes * 60)}
+              >
+                Start the {picked.minutes}-minute practice
+              </button>
+              <button type="button" className="rounded-full border border-line px-4 py-2" onClick={() => onOpen(picked.itemId)}>
+                Open the original task
+              </button>
+            </div>
+            {seconds !== null ? (
+              <p className="mt-3 text-2xl font-semibold">
+                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         {bursts.length === 0 ? (
           <p className="mt-4">Nothing open to break down in this view.</p>
@@ -353,6 +427,7 @@ function StuckMode({
                   {bursts.length} bursts
                 </span>
               </div>
+              <p className="text-sm text-muted">Each slice is one microburst. The names are in the list below.</p>
               <div className="h-0 w-0 border-x-8 border-t-[14px] border-x-transparent border-t-accent" aria-hidden="true" />
               <div className="flex flex-wrap justify-center gap-2">
                 <button
@@ -392,37 +467,6 @@ function StuckMode({
             </ul>
           </>
         )}
-
-        {landed && !picked ? (
-          <p className="mt-4 rounded-2xl bg-paper p-4" aria-live="polite">
-            The wheel stopped near <strong>{landed.title}</strong>. Choose any microburst below, including that one.
-          </p>
-        ) : null}
-
-        {picked ? (
-          <div className="mt-4 rounded-2xl bg-paper p-4" aria-live="polite">
-            <p className="font-semibold">Chosen microburst</p>
-            <p className="mt-1">{picked.title}</p>
-            <p className="text-sm text-muted">{picked.minutes} minutes or less. Do this one piece, then stop.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="rounded-full bg-accent px-4 py-2 font-semibold text-white"
-                onClick={() => setSeconds(picked.minutes * 60)}
-              >
-                Start the {picked.minutes}-minute practice
-              </button>
-              <button type="button" className="rounded-full border border-line px-4 py-2" onClick={() => onOpen(picked.itemId)}>
-                Open the original task
-              </button>
-            </div>
-            {seconds !== null ? (
-              <p className="mt-3 text-2xl font-semibold">
-                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
       </div>
     </div>
   );

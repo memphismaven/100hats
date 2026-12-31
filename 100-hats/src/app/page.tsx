@@ -28,7 +28,7 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/workspace"
-            className="rounded-full bg-accent px-5 py-3 text-base font-semibold text-[var(--accent-ink)] no-underline"
+            className="cta-primary rounded-full px-5 py-3 text-base font-semibold no-underline"
           >
             Open the prototype
           </Link>

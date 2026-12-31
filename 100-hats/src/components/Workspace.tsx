@@ -127,11 +127,11 @@ export function Workspace() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-line bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 md:gap-4 md:px-5 md:py-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-sm font-semibold text-accent">Technicalities Inc.</p>
-              <h1 className="text-3xl font-semibold">100 Hats prototype</h1>
+              <h1 className="text-2xl font-semibold md:text-3xl">100 Hats prototype</h1>
             </div>
             <div className="flex gap-3">
               <Link href="/" className="rounded-full border border-line px-4 py-2 no-underline">
@@ -159,23 +159,22 @@ export function Workspace() {
         </div>
       </header>
 
-      <main id="main" className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-6">
-        <section className="rounded-3xl border border-line bg-card p-5" aria-labelledby="lens-heading">
+      <main id="main" className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 md:gap-6 md:px-5 md:py-6">
+        <section className="rounded-3xl border border-line bg-card p-4 md:p-5" aria-labelledby="lens-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id="lens-heading" className="text-xl font-semibold">
                 Hat lens
               </h2>
               <p className="mt-1 max-w-2xl text-muted">
-                Default view is everything. Choose a hat only when you want that lens, such as
-                Mom. You can clear it at any time. A hat is never required.
+                Everything stays visible unless you choose a hat lens. A hat is never required.
               </p>
             </div>
             <p className="rounded-full bg-paper px-3 py-2 text-sm font-semibold" aria-live="polite">
               {lensName ? `Viewing through ${lensName}` : "Viewing everything"}
             </p>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Optional hat lenses">
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Optional hat lenses">
             <button
               type="button"
               aria-pressed={lensHatId === null}
@@ -196,53 +195,6 @@ export function Workspace() {
               </button>
             ))}
           </div>
-        </section>
-
-        <section className="rounded-3xl border border-line bg-card p-5">
-          <h2 className="text-xl font-semibold">Capture</h2>
-          <p className="mt-1 text-muted">Items land in the inbox. A hat is optional.</p>
-          <form className="mt-4 flex flex-col gap-3" onSubmit={addCapture}>
-            <label className="flex flex-col gap-1">
-              New item
-              <input
-                className="rounded-xl border border-line px-3 py-2"
-                value={capture}
-                onChange={(event) => setCapture(event.target.value)}
-                placeholder="Call the school, or any other next step"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              Hat, optional
-              <select
-                className="rounded-xl border border-line px-3 py-2"
-                value={optionalHatId}
-                onChange={(event) => setOptionalHatId(event.target.value)}
-              >
-                <option value="">No hat</option>
-                {current.hats.map((hat) => (
-                  <option key={hat.id} value={hat.id}>
-                    {hat.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="w-fit rounded-full bg-accent px-4 py-2 font-semibold text-white">
-              Add to inbox
-            </button>
-          </form>
-          <form className="mt-5 flex flex-col gap-3" onSubmit={addBulk}>
-            <label className="flex flex-col gap-1">
-              Bulk task entry, one task per line
-              <textarea
-                className="min-h-24 rounded-xl border border-line px-3 py-2"
-                value={bulk}
-                onChange={(event) => setBulk(event.target.value)}
-              />
-            </label>
-            <button type="submit" className="w-fit rounded-full border border-line px-4 py-2 font-semibold">
-              Add lines to inbox
-            </button>
-          </form>
         </section>
 
         {view === "everything" || view === "inbox" || view === "projects" || view === "priorities" || view === "notes" ? (
@@ -310,6 +262,53 @@ export function Workspace() {
             onOpen={setSelectedId}
           />
         ) : null}
+
+        <section className="rounded-3xl border border-line bg-card p-5">
+          <h2 className="text-xl font-semibold">Capture</h2>
+          <p className="mt-1 text-muted">Items land in the inbox. A hat is optional.</p>
+          <form className="mt-4 flex flex-col gap-3" onSubmit={addCapture}>
+            <label className="flex flex-col gap-1">
+              New item
+              <input
+                className="rounded-xl border border-line px-3 py-2"
+                value={capture}
+                onChange={(event) => setCapture(event.target.value)}
+                placeholder="Call the school, or any other next step"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              Hat, optional
+              <select
+                className="rounded-xl border border-line px-3 py-2"
+                value={optionalHatId}
+                onChange={(event) => setOptionalHatId(event.target.value)}
+              >
+                <option value="">No hat</option>
+                {current.hats.map((hat) => (
+                  <option key={hat.id} value={hat.id}>
+                    {hat.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="w-fit rounded-full bg-accent px-4 py-2 font-semibold text-white">
+              Add to inbox
+            </button>
+          </form>
+          <form className="mt-5 flex flex-col gap-3" onSubmit={addBulk}>
+            <label className="flex flex-col gap-1">
+              Bulk task entry, one task per line
+              <textarea
+                className="min-h-24 rounded-xl border border-line px-3 py-2"
+                value={bulk}
+                onChange={(event) => setBulk(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="w-fit rounded-full border border-line px-4 py-2 font-semibold">
+              Add lines to inbox
+            </button>
+          </form>
+        </section>
       </main>
 
       {selectedId ? (
@@ -882,7 +881,7 @@ function ItemEditor({
           <h2 id="edit-title" className="text-xl font-semibold">
             Edit item
           </h2>
-          <button type="button" onClick={onClose}>
+          <button type="button" className="rounded-full border border-line px-3 py-1" onClick={onClose}>
             Close
           </button>
         </div>
