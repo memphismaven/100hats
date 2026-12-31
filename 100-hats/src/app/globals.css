@@ -36,8 +36,15 @@ body {
   font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
 }
 
-a {
-  color: var(--accent);
+@layer base {
+  a {
+    color: var(--accent);
+  }
+}
+
+.cta-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 button,

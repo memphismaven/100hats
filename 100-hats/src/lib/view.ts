@@ -49,6 +49,7 @@ export function microburstsFor(state: AppState, lensHatId: string | null): Micro
       !item.done &&
       item.kind !== "note" &&
       item.kind !== "project" &&
+      blockedBy(state, item).length === 0 &&
       visibleInLens(state, item, lensHatId),
   );
   const bursts: Microburst[] = [];
